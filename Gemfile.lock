@@ -30,6 +30,7 @@ GEM
       parser (>= 3.3.7.2)
       prism (~> 1.4)
     ruby-progressbar (1.13.0)
+    sqlite3 (2.7.4-x64-mingw-ucrt)
     unicode-display_width (3.2.0)
       unicode-emoji (~> 4.1)
     unicode-emoji (4.1.0)
@@ -40,6 +41,7 @@ PLATFORMS
 DEPENDENCIES
   nokogiri
   rubocop
+  sqlite3
 
 BUNDLED WITH
    2.7.2

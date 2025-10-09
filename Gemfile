@@ -4,5 +4,5 @@ source "https://rubygems.org"
 # Gemfile
 gem 'rubocop', require: false
 gem 'nokogiri'
-
+gem 'sqlite3'
 # gem "rails"

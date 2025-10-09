@@ -1,0 +1,20 @@
+web_scraping:
+  # URL початкової сторінки для збору даних
+  start_page: https://books.toscrape.com/index.html
+  
+  # CSS селектор для отримання назв книг
+  # Назва книги знаходиться в атрибуті 'title' посилання <a> всередині <h3>
+  product_name_selector: "h3 > a"
+  
+  # CSS селектор для отримання цін книг
+  # Ціна знаходиться в елементі з класом .price_color
+  product_price_selector: ".product_price .price_color"
+  
+  # CSS селектор для отримання опису продуктів
+  # Увага: опис відсутній на головній сторінці, він є лише на сторінці самої книги.
+  # Тому цей селектор залишаємо порожнім або null.
+  product_description_selector: null
+  
+  # CSS селектор для отримання зображень продуктів
+  # Посилання на зображення знаходиться в атрибуті 'src' тегу <img>
+  product_image_selector: ".image_container img"
