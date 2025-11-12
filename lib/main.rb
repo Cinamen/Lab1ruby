@@ -1,30 +1,42 @@
-require 'yaml'
-require 'sqlite3'
+# --- 1. Визначаємо шляхи ---
+# Абсолютний шлях до кореня проєкту (на один рівень вище за 'lib')
+PROJECT_ROOT = File.expand_path('..', __dir__)
+LIBS_DIR = File.join(PROJECT_ROOT, 'lib')
+CONFIG_DIR = File.join(PROJECT_ROOT, 'config')
+DEFAULT_CONFIG_PATH = File.join(CONFIG_DIR, 'default_config.yaml')
 
-# 1. Завантажуємо конфігурацію БД
-db_config_path = File.join(__dir__, '..', 'config', 'database_config.yaml')
-db_config = YAML.load_file(db_config_path)['database_config']
+# --- 2. Підключаємо сам завантажувач ---
+# (Решта бібліотек підключиться автоматично)
+require_relative 'app_config_loader'
 
-# 2. Перевіряємо, який тип БД обрано
-if db_config['database_type'] == 'sqlite'
-  # 3. Отримуємо налаштування для SQLite
-  sqlite_settings = db_config['sqlite_database']
-  db_file = File.join(__dir__, '..', sqlite_settings['db_file'])
+# --- 3. КРОК 1: Автоматичне підключення бібліотек ---
+AppConfigLoader.load_libs(LIBS_DIR)
 
-  # Переконуємося, що папка 'db' існує
-  Dir.mkdir(File.dirname(db_file)) unless Dir.exist?(File.dirname(db_file))
+# --- 4. КРОК 2: Завантаження конфігурацій ---
+puts "\n--- ⚙️  Завантаження конфігурації ---"
+my_app_config = AppConfigLoader.config(DEFAULT_CONFIG_PATH, CONFIG_DIR)
 
-  # 4. Створюємо або підключаємося до бази даних
-  begin
-    db = SQLite3::Database.new(db_file)
-    puts "✅ Успішно підключено до SQLite: #{db_file}"
-    # Тут можна виконувати запити до БД
-    # db.execute("SELECT * FROM ...")
-  rescue SQLite3::Exception => e
-    puts "❌ Помилка підключення до SQLite: #{e}"
-  ensure
-    db.close if db
-  end
-else
-  puts "Обрано інший тип бази даних: #{db_config['database_type']}"
+# --- 5. КРОК 3: Перевірка завантаження конфігурацій ---
+puts "\n--- 🧐 JSON-вміст завантаженої конфігурації ---"
+AppConfigLoader.pretty_print_config_data(my_app_config)
+
+# --- 6. КРОК 4: Логування (Ініціалізація) ---
+puts "\n--- ✍️  Ініціалізація логера ---"
+MyApplicationAntonyk::LoggerManager.initialize_logger(my_app_config, PROJECT_ROOT)
+
+# --- 7. КРОК 4: Логування (Перевірка роботи) ---
+puts "\n--- 🏃‍♂️ Додаток виконує тестові завдання ---"
+# Отримуємо екземпляр логера для зручності
+logger = MyApplicationAntonyk::LoggerManager.logger
+
+logger.info("Додаток розпочав роботу.")
+
+begin
+  # Симулюємо помилку, щоб перевірити логування помилок
+  x = 10 / 0
+rescue => e
+  MyApplicationAntonyk::LoggerManager.log_error("Сталася симуляція помилки (ділення на нуль)", e)
 end
+
+logger.warn("Додаток завершує роботу.")
+puts "--- ✅ Роботу завершено, перевірте файл логів ---"

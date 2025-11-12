@@ -1,0 +1,47 @@
+# Logfile created on 2025-10-24 14:37:24 +0300 by logger.rb/v1.6.4
+I, [2025-10-24T14:37:24.810686 #20632]  INFO -- : --- 🚀 Логер успішно ініціалізовано ---
+I, [2025-10-24T14:37:24.810937 #20632]  INFO -- : Додаток розпочав роботу.
+I, [2025-10-24T14:37:24.810984 #20632]  INFO -- : Файл успішно оброблено: some_file.xml
+E, [2025-10-24T14:37:24.811061 #20632] ERROR -- : ПОМИЛКА: Сталася помилка під час виконання
+E, [2025-10-24T14:37:24.811127 #20632] ERROR -- : Деталі помилки: divided by 0
+E, [2025-10-24T14:37:24.811183 #20632] ERROR -- : Backtrace:
+D:/STDU/Ruby/Lab1/lib/main.rb:111:in 'Integer#/'
+D:/STDU/Ruby/Lab1/lib/main.rb:111:in '<top (required)>'
+<internal:C:/Ruby34-x64/lib/ruby/3.4.0/rubygems/core_ext/kernel_require.rb>:136:in 'Kernel#require'
+<internal:C:/Ruby34-x64/lib/ruby/3.4.0/rubygems/core_ext/kernel_require.rb>:136:in 'Kernel#require'
+D:/STDU/Ruby/Lab1/lib/app_config_loader.rb:42:in 'block in AppConfigLoader.load_libs'
+D:/STDU/Ruby/Lab1/lib/app_config_loader.rb:31:in 'Array#each'
+D:/STDU/Ruby/Lab1/lib/app_config_loader.rb:31:in 'AppConfigLoader.load_libs'
+main.rb:87:in '<main>'
+I, [2025-10-24T14:37:24.811543 #20632]  INFO -- : Додаток завершив роботу.
+I, [2025-10-24T14:37:24.814150 #20632]  INFO -- : --- 🚀 Логер успішно ініціалізовано ---
+I, [2025-10-24T14:37:24.814323 #20632]  INFO -- : Додаток розпочав роботу.
+I, [2025-10-24T14:37:24.814413 #20632]  INFO -- : Файл успішно оброблено: some_file.xml
+E, [2025-10-24T14:37:24.814489 #20632] ERROR -- : ПОМИЛКА: Сталася помилка під час виконання
+E, [2025-10-24T14:37:24.815138 #20632] ERROR -- : Деталі помилки: divided by 0
+E, [2025-10-24T14:37:24.815178 #20632] ERROR -- : Backtrace:
+main.rb:111:in 'Integer#/'
+main.rb:111:in '<main>'
+I, [2025-10-24T14:37:24.815246 #20632]  INFO -- : Додаток завершив роботу.
+I, [2025-11-11T11:46:16.882998 #5580]  INFO -- : --- 🚀 Логер успішно ініціалізовано ---
+I, [2025-11-11T11:46:16.883572 #5580]  INFO -- : Додаток розпочав роботу.
+E, [2025-11-11T11:46:16.883657 #5580] ERROR -- : ПОМИЛКА: Сталася симуляція помилки (ділення на нуль)
+E, [2025-11-11T11:46:16.883724 #5580] ERROR -- : Деталі помилки: divided by 0
+E, [2025-11-11T11:46:16.883801 #5580] ERROR -- : Backtrace:
+D:/STDU/Ruby/Lab1/lib/main.rb:36:in 'Integer#/'
+D:/STDU/Ruby/Lab1/lib/main.rb:36:in '<top (required)>'
+<internal:C:/Ruby34-x64/lib/ruby/3.4.0/rubygems/core_ext/kernel_require.rb>:136:in 'Kernel#require'
+<internal:C:/Ruby34-x64/lib/ruby/3.4.0/rubygems/core_ext/kernel_require.rb>:136:in 'Kernel#require'
+D:/STDU/Ruby/Lab1/lib/app_config_loader.rb:42:in 'block in AppConfigLoader.load_libs'
+D:/STDU/Ruby/Lab1/lib/app_config_loader.rb:31:in 'Array#each'
+D:/STDU/Ruby/Lab1/lib/app_config_loader.rb:31:in 'AppConfigLoader.load_libs'
+lib/main.rb:13:in '<main>'
+W, [2025-11-11T11:46:16.883851 #5580]  WARN -- : Додаток завершує роботу.
+I, [2025-11-11T11:46:16.887781 #5580]  INFO -- : --- 🚀 Логер успішно ініціалізовано ---
+I, [2025-11-11T11:46:16.887968 #5580]  INFO -- : Додаток розпочав роботу.
+E, [2025-11-11T11:46:16.888034 #5580] ERROR -- : ПОМИЛКА: Сталася симуляція помилки (ділення на нуль)
+E, [2025-11-11T11:46:16.888104 #5580] ERROR -- : Деталі помилки: divided by 0
+E, [2025-11-11T11:46:16.888166 #5580] ERROR -- : Backtrace:
+lib/main.rb:36:in 'Integer#/'
+lib/main.rb:36:in '<main>'
+W, [2025-11-11T11:46:16.888217 #5580]  WARN -- : Додаток завершує роботу.
