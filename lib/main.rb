@@ -1,42 +1,69 @@
-# --- 1. Визначаємо шляхи ---
-# Абсолютний шлях до кореня проєкту (на один рівень вище за 'lib')
+# lib/main.rb
+
+# --- 1. Визначаємо кореневі шляхи ---
 PROJECT_ROOT = File.expand_path('..', __dir__)
 LIBS_DIR = File.join(PROJECT_ROOT, 'lib')
 CONFIG_DIR = File.join(PROJECT_ROOT, 'config')
 DEFAULT_CONFIG_PATH = File.join(CONFIG_DIR, 'default_config.yaml')
 
-# --- 2. Підключаємо сам завантажувач ---
-# (Решта бібліотек підключиться автоматично)
+# Підключаємо лише клас-завантажувач, решту він зробить сам
 require_relative 'app_config_loader'
 
-# --- 3. КРОК 1: Автоматичне підключення бібліотек ---
-AppConfigLoader.load_libs(LIBS_DIR)
-
-# --- 4. КРОК 2: Завантаження конфігурацій ---
-puts "\n--- ⚙️  Завантаження конфігурації ---"
-my_app_config = AppConfigLoader.config(DEFAULT_CONFIG_PATH, CONFIG_DIR)
-
-# --- 5. КРОК 3: Перевірка завантаження конфігурацій ---
-puts "\n--- 🧐 JSON-вміст завантаженої конфігурації ---"
-AppConfigLoader.pretty_print_config_data(my_app_config)
-
-# --- 6. КРОК 4: Логування (Ініціалізація) ---
-puts "\n--- ✍️  Ініціалізація логера ---"
-MyApplicationAntonyk::LoggerManager.initialize_logger(my_app_config, PROJECT_ROOT)
-
-# --- 7. КРОК 4: Логування (Перевірка роботи) ---
-puts "\n--- 🏃‍♂️ Додаток виконує тестові завдання ---"
-# Отримуємо екземпляр логера для зручності
-logger = MyApplicationAntonyk::LoggerManager.logger
-
-logger.info("Додаток розпочав роботу.")
-
 begin
-  # Симулюємо помилку, щоб перевірити логування помилок
-  x = 10 / 0
-rescue => e
-  MyApplicationAntonyk::LoggerManager.log_error("Сталася симуляція помилки (ділення на нуль)", e)
-end
+  puts "\n=========================================="
+  puts " 🚀 MY APPLICATION ANTONYK: INITIALIZING "
+  puts "==========================================\n"
 
-logger.warn("Додаток завершує роботу.")
-puts "--- ✅ Роботу завершено, перевірте файл логів ---"
+  # --- 2. Завантаження бібліотек ---
+  # Використовуємо AppConfigLoader для підключення всіх .rb файлів з папки lib
+  AppConfigLoader.load_libs(LIBS_DIR)
+
+  # --- 3. Налаштування конфігурації ---
+  puts "--- ⚙️  Завантаження глобальних налаштувань ---"
+  
+  # Завантажуємо YAML файли (default + інші з папки config)
+  global_config = AppConfigLoader.config(DEFAULT_CONFIG_PATH, CONFIG_DIR)
+  
+  # Створюємо екземпляр Configurator
+  configurator = MyApplicationAntonyk::Configurator.new
+
+  # Налаштовуємо параметри запуску (що саме ми хочемо зробити зараз)
+  # Можна брати з global_config, або задавати явно тут
+  configurator.configure(
+    run_website_parser: 1,    # 1 = Парсити сайт
+    run_save_to_csv: 1,       # 1 = Зберігати в CSV
+    run_save_to_json: 1,      # 1 = Зберігати в JSON
+    run_save_to_yaml: 0,      # 0 = Не зберігати в YAML
+    run_save_to_sqlite: 1,    # 1 = Зберігати в БД
+    run_save_to_mongodb: 0,   # 0 = MongoDB вимкнено
+    
+    # Передаємо email з глобального конфігу або задаємо вручну
+    email_to_send: global_config.fetch('email', nil) 
+  )
+
+  puts "✅ Конфігурація успішно налаштована."
+
+  # --- 4. Запуск додатку через Engine ---
+  puts "\n--- 🏎️  Запуск Engine ---"
+  
+  engine = MyApplicationAntonyk::Engine.new
+  
+  # Передаємо параметри з конфігуратора в Engine
+  # Engine сам завантажить свої внутрішні конфіги, ініціалізує логер та виконає роботу
+  engine.run(configurator.config)
+
+rescue StandardError => e
+  # --- 5. Обробка помилок ---
+  puts "\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+  puts "⛔ КРИТИЧНА ПОМИЛКА ПРИ ЗАПУСКУ:"
+  puts "   #{e.message}"
+  puts "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+  puts "Backtrace:\n#{e.backtrace.first(5).join("\n")}"
+  
+  # Якщо логер вже був ініціалізований, спробуємо записати туди
+  if defined?(MyApplicationAntonyk::LoggerManager) && MyApplicationAntonyk::LoggerManager.logger
+    MyApplicationAntonyk::LoggerManager.log_error("Критична помилка в main.rb", e)
+  end
+  
+  exit(1) # Завершуємо програму з кодом помилки
+end

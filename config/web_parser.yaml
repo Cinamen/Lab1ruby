@@ -10,6 +10,7 @@ web_scraping:
   # Ціна знаходиться в елементі з класом .price_color
   product_price_selector: ".product_price .price_color"
   
+  product_description_selector: "#product_description + p"
   # CSS селектор для отримання опису продуктів
   # Увага: опис відсутній на головній сторінці, він є лише на сторінці самої книги.
   # Тому цей селектор залишаємо порожнім або null.

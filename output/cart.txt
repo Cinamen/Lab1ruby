@@ -1,0 +1,6 @@
+📖 Book Item [name: Death Be Not Proud, price: 33.08, description: Fugit quia cumque. Illum aut recusandae. Mollitia eos consectetur., category: Tall tale, image_path: images/pjpujalfad.jpg]
+📖 Book Item [name: A Glass of Blessings, price: 90.8, description: Magni illo similique. Est possimus consequatur. Assumenda similique voluptatibus., category: Fiction in verse, image_path: images/vesuxfckhu.jpg]
+📖 Book Item [name: Of Mice and Men, price: 12.76, description: Amet illum fugit. Aut dolorum non. Architecto a nostrum., category: Fantasy, image_path: images/nnlgltrxkw.jpg]
+📖 Book Item [name: The Heart Is a Lonely Hunter, price: 44.08, description: Error corporis non. Amet ipsa quo. Voluptas repellat explicabo., category: Fiction narrative, image_path: images/dwdpyorjiu.jpg]
+📖 Book Item [name: Of Mice and Men, price: 16.71, description: Ea vero aut. Deserunt non velit. Consequatur laudantium voluptatem., category: Humor, image_path: images/vwfezlbfax.jpg]
+📖 Book Item [name: A Light in the Attic, price: 51.77, description: No description available, category: Poetry, image_path: media/cache/.../light.jpg]

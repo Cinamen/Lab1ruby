@@ -1,0 +1,222 @@
+# --- 1. Визначаємо шляхи ---
+# Абсолютний шлях до кореня проєкту (на один рівень вище за 'lib')
+PROJECT_ROOT = File.expand_path('..', __dir__)
+LIBS_DIR = File.join(PROJECT_ROOT, 'lib')
+CONFIG_DIR = File.join(PROJECT_ROOT, 'config')
+DEFAULT_CONFIG_PATH = File.join(CONFIG_DIR, 'default_config.yaml')
+
+# --- 2. Підключаємо сам завантажувач ---
+# (Решта бібліотек підключиться автоматично)
+require_relative 'app_config_loader'
+
+# --- 3. КРОК 1: Автоматичне підключення бібліотек ---
+AppConfigLoader.load_libs(LIBS_DIR)
+
+# --- 4. КРОК 2: Завантаження конфігурацій ---
+puts "\n--- ⚙️  Завантаження конфігурації ---"
+my_app_config = AppConfigLoader.config(DEFAULT_CONFIG_PATH, CONFIG_DIR)
+
+# --- 5. КРОК 3: Перевірка завантаження конфігурацій ---
+puts "\n--- 🧐 JSON-вміст завантаженої конфігурації ---"
+AppConfigLoader.pretty_print_config_data(my_app_config)
+
+# --- 6. КРОК 4: Логування (Ініціалізація) ---
+puts "\n--- ✍️  Ініціалізація логера ---"
+MyApplicationAntonyk::LoggerManager.initialize_logger(my_app_config, PROJECT_ROOT)
+
+# --- 7. КРОК 4: Логування (Перевірка роботи) ---
+puts "\n--- 🏃‍♂️ Додаток виконує тестові завдання ---"
+# Отримуємо екземпляр логера для зручності
+logger = MyApplicationAntonyk::LoggerManager.logger
+
+logger.info("Додаток розпочав роботу.")
+
+begin
+  # Симулюємо помилку, щоб перевірити логування помилок
+  x = 10 / 0
+rescue => e
+  MyApplicationAntonyk::LoggerManager.log_error("Сталася симуляція помилки (ділення на нуль)", e)
+end
+
+logger.warn("Додаток завершує роботу.")
+puts "--- ✅ Роботу завершено, перевірте файл логів ---"
+
+# --- 8. КРОК 5: Тестування класу Item ---
+puts "\n--- 📚 Тестування класу Item ---"
+
+# 1. Створення звичайного об'єкта
+item1 = MyApplicationAntonyk::Item.new(
+  name: "A Light in the Attic",
+  price: 51.77,
+  category: "Poetry",
+  image_path: "media/cache/.../light.jpg"
+)
+puts "Створено item1: #{item1.inspect}"
+
+# 2. Створення об'єкта через блок
+item2 = MyApplicationAntonyk::Item.new(name: "Tipping the Velvet", price: 20.0) do |i|
+  i.description = "A delightful novel about Victorian era."
+  i.category = "Historical Fiction"
+end
+puts "Створено item2 (через блок): #{item2.inspect}"
+
+# 3. Тестування to_h та to_s (info)
+puts "\nItem1 to_h: #{item1.to_h}"
+puts "Item1 info: #{item1.info}"
+
+# 4. Тестування update
+puts "\nОновлюємо ціну item2..."
+item2.update do |i|
+  i.price = 25.00
+  i.name = "Tipping the Velvet (Updated)"
+end
+puts "Оновлений item2: #{item2.inspect}"
+
+# 5. Тестування Comparable (порівняння цін)
+puts "\nПорівняння цін:"
+if item1 > item2
+  puts "'#{item1.name}' ($#{item1.price}) дорожча за '#{item2.name}' ($#{item2.price})"
+else
+  puts "'#{item1.name}' дешевша або рівна '#{item2.name}'"
+end
+
+# 6. Генерація фейкового товару
+puts "\nГенерація Fake товару:"
+fake_item = MyApplicationAntonyk::Item.generate_fake
+puts fake_item.info
+
+# 7. Перевірка логів
+puts "\n--- ✅ Тест Item завершено. Перевірте logs/app.log на наявність записів про створення Item ---"
+
+
+
+# --- 9. КРОК 6: Тестування класу Cart та ItemContainer ---
+puts "\n--- 🛒 Тестування класу Cart ---"
+
+# 1. Тестування ClassMethods з ItemContainer
+puts "Інформація про клас: #{MyApplicationAntonyk::Cart.class_info}"
+puts "Всього екземплярів Cart створено (до): #{MyApplicationAntonyk::Cart.total_instances}"
+
+# 2. Створення Cart
+cart1 = MyApplicationAntonyk::Cart.new
+puts "Всього екземплярів Cart створено (після): #{MyApplicationAntonyk::Cart.total_instances}"
+
+# 3. Генерація тестових даних
+cart1.generate_test_items(5)
+
+# 4. Додавання існуючого Item (item1 з попереднього тесту)
+cart1.add_item(item1)
+
+# 5. Тестування method_missing (:show_all_items)
+# Цей метод не визначений, але його перехопить ItemContainer
+cart1.show_all_items
+
+# 6. Тестування методів Enumerable
+puts "\n--- Тестування Enumerable ---"
+puts "Загальна вартість кошика: $#{cart1.total_price.round(2)}"
+
+puts "\nКниги дорожчі за $50:"
+pricy_books = cart1.all_books_pricier_than(50)
+pricy_books.each { |book| puts "  - #{book.name} ($#{book.price})" }
+
+puts "\nНазви всіх книг (map):"
+puts cart1.item_names.join(", ")
+
+puts "\nСортування за ціною (desc):"
+cart1.sorted_by_price(:desc).each { |book| puts "  - #{book.name} ($#{book.price})" }
+
+# 7. Тестування збереження файлів
+puts "\n--- Тестування збереження файлів ---"
+OUTPUT_DIR = File.join(PROJECT_ROOT, 'output')
+cart1.save_to_file(File.join(OUTPUT_DIR, 'cart.txt'))
+cart1.save_to_json(File.join(OUTPUT_DIR, 'cart.json'))
+cart1.save_to_csv(File.join(OUTPUT_DIR, 'cart.csv'))
+cart1.save_to_yml(File.join(OUTPUT_DIR, 'cart_yaml_files'))
+puts "Файли збережено в папку 'output'. Перевірте її."
+
+# 8. Тестування видалення
+puts "\n--- Тестування видалення ---"
+cart1.remove_item(item1)
+puts "Видалено item1. Залишилось: #{cart1.count} товарів." # .count з Enumerable
+cart1.delete_items
+puts "Видалено всі товари. Залишилось: #{cart1.count} товарів."
+
+puts "\n--- ✅ Тест Cart завершено. Перевірте logs/app.log на наявність записів ---"
+
+
+# --- 10. КРОК 7: Тестування класу Configurator ---
+puts "\n--- 🎛️  Тестування класу Configurator ---"
+
+# 1. Перевірка доступних методів (статичний метод)
+puts "Доступні методи конфігурації: #{MyApplicationAntonyk::Configurator.available_methods.join(', ')}"
+
+# 2. Створення екземпляра
+configurator = MyApplicationAntonyk::Configurator.new
+puts "Поточна конфігурація (за замовчуванням): #{configurator.config}"
+
+# 3. Спроба змінити налаштування (включаємо CSV і JSON, але вимикаємо YAML)
+puts "\nЗмінюємо налаштування..."
+configurator.configure(
+  run_website_parser: 1,
+  run_save_to_csv: 1,
+  run_save_to_json: 1,
+  run_save_to_yaml: 0,     # Вимикаємо
+  run_fake_param: 1        # ❌ Тест на невірний параметр
+)
+
+puts "Оновлена конфігурація: #{configurator.config}"
+
+# 4. Запуск дій на основі конфігуратора (використовуємо cart1 з попереднього тесту)
+# Переконайтеся, що cart1 існує (він був створений у попередньому кроці в main.rb)
+if defined?(cart1)
+  puts "\n🚀 Виконуємо дії згідно конфігурації..."
+  OUTPUT_DIR = File.join(PROJECT_ROOT, 'output')
+  configurator.run_actions(cart1, OUTPUT_DIR)
+else
+  puts "⚠️ Об'єкт cart1 не знайдено, пропуск запуску дій."
+end
+
+puts "\n--- ✅ Тест Configurator завершено. Перевірте logs/app.log ---"
+
+# --- 11. КРОК 8: Тестування SimpleWebsiteParser ---
+puts "\n--- 🕷️  Тестування SimpleWebsiteParser ---"
+
+# Створюємо новий чистий кошик для парсингу
+real_cart = MyApplicationAntonyk::Cart.new
+
+# Отримуємо налаштування з конфігуратора або напряму з завантаженого хешу
+# Об'єднуємо config/default_config.yaml та config/web_parser.yaml для повноти картини
+parser_config = my_app_config.merge(
+  YAML.load_file(File.join(CONFIG_DIR, 'web_parser.yaml'))
+)
+
+# Перевіряємо, чи дозволено парсинг у Configurator
+if configurator.config[:run_website_parser] == 1
+  puts "Парсинг дозволено. Ініціалізація парсера..."
+  
+  # Підключаємо парсер
+  require_relative 'simple_website_parser'
+  
+  parser = MyApplicationAntonyk::SimpleWebsiteParser.new(parser_config, real_cart)
+  
+  puts "⏳ Запуск парсингу (це може зайняти час)..."
+  parser.start_parse
+  
+  puts "\n--- Результати парсингу ---"
+  puts "Всього зібрано товарів: #{real_cart.count}"
+  
+  if real_cart.any?
+    puts "Приклад першого товару:"
+    puts real_cart.first.info
+    
+    # Зберігаємо результати, якщо дозволено конфігуратором
+    puts "\nЗбереження результатів..."
+    configurator.run_actions(real_cart, File.join(PROJECT_ROOT, 'output'))
+  end
+
+else
+  puts "⚠️ Парсинг вимкнено в Configurator (run_website_parser = 0)."
+  puts "Встановіть run_website_parser: 1 в методі configurator.configure, щоб запустити."
+end
+
+puts "\n--- ✅ Робота програми завершена ---"
